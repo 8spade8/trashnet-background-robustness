@@ -29,7 +29,7 @@ style: |
 
 Background perturbation and prediction consistency on TrashNet
 
-Mohamed Kallel · Mohamed Amine Manai · Souleimen Ben Hmida  
+Mohamed Kallel · Mohamed Amine Manai  
 Academic year 2026/2027
 
 ---

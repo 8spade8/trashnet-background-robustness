@@ -6,7 +6,6 @@
 - **Team Members (Authors)**:
   1. **Mohamed Kallel**
   2. **Mohamed Amine Manai**
-  3. **Souleimen Ben Hmida**
 - **Reference Documents in Project Root**:
   - `ProjetIDS5_Requirements.md` (Official project specifications, 6 candidate subjects, deliverables, evaluation criteria, deadlines)
   - `Guide_Redaction_Article_Scientifique.md` (Official scientific writing rules, IMRaD structure, figure/table checklist, reproducibility test)
@@ -102,7 +101,7 @@ Maintain this exact, clean, modular folder structure:
 │   └── figures/                  # Synced publication figures
 ├── presentation/
 │   ├── slides.md                 # Oral defense slide deck (Marp / Beamer ready)
-│   └── speaker_notes.md          # Team defense script (Mohamed Kallel, Mohamed Amine Manai, Souleimen Ben Hmida)
+│   └── speaker_notes.md          # Team defense script (Mohamed Kallel, Mohamed Amine Manai)
 └── tests/                        # Unit tests for data splits, leakage check, model forward pass
 ```
 

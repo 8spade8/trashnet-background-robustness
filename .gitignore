@@ -1,4 +1,8 @@
 /.venv/
+/.env
+/.env.*
+!/.env.example
+/.streamlit/secrets.toml
 /data/raw/*
 !/data/raw/README.md
 /data/cache/

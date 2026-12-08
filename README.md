@@ -1,60 +1,74 @@
 # Waste classification under background shift
 
-**IDS5 2026/2027** · Mohamed Kallel, Mohamed Amine Manai, Souleimen Ben Hmida
+**IDS5 2026/2027** · Mohamed Kallel, Mohamed Amine Manai
 
-This project measures how changing the background of an isolated item affects material classification. It compares MobileNetV3-Small and ResNet-18 and tests a soft background blend and a prediction consistency loss in a factorial experiment. See the [research protocol](PROJECT_CHARTER.md), [article](paper/main.pdf), [defense slides](presentation/slides.pdf), [Marp source](presentation/slides.md) and [speaker notes](presentation/speaker_notes.md).
+How well does a waste classifier hold up when the background changes? This study compares MobileNetV3-Small and ResNet-18 on held-out TrashNet images and isolates the effects of background blending and prediction consistency. The combined intervention improved mean macro-F1 across the two synthetic shifts relative to the MobileNetV3-Small baseline. [Results table](results/tables/comparison.tex)
 
-## Reproduce on Windows
+| Deliverable | Files |
+| --- | --- |
+| IEEE article | [PDF](paper/main.pdf) · [LaTeX](paper/main.tex) |
+| Defense | [Slides PDF](presentation/slides.pdf) · [Marp source](presentation/slides.md) · [Speaker notes](presentation/speaker_notes.md) |
+| Research evidence | [Protocol](PROJECT_CHARTER.md) · [Split audit](data/splits/audit.json) · [Per-run metrics](results/metrics/) · [Results summary](results/summary.json) |
 
-From the repository root, with Python 3.12 and internet access:
+## Run the demo
 
-```powershell
+From the repository root on Windows x86-64 with Python 3.12 and internet access, open PowerShell and run:
+
+~~~powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m data.download_data
-python -m src.data.audit
-python -m pytest tests/ -q
-python -m scripts.run_all_experiments --device cpu
-python -m src.explain --seed 42
-python -m scripts.generate_paper_assets
-python -m scripts.generate_paper_assets --check
-```
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m data.download_data
+.\.venv\Scripts\python.exe -m streamlit run demo/app.py --server.address 127.0.0.1
+~~~
 
-If PowerShell blocks activation, call `.\.venv\Scripts\python.exe` in place of `python`. On Linux or macOS activate using `source .venv/bin/activate`. The requirements lock targets the measured Windows x86-64 CPU run. Use an equivalent PyTorch/torchvision pair from your platform's distributor if local wheel names differ. Backbone weights download from PyTorch on first use. Drive space for Torch, cached features and the dataset is required. The CUDA build is optional and was outside the available host disk budget.
+Open the URL printed by Streamlit. Select a held-out sample or upload a JPG, PNG or WebP. Switch between the original, patterned and shadow/JPEG views to compare the prediction, calibrated confidence and Grad-CAM overlay. The first launch downloads the torchvision backbone and loads the bundled seed-42 classifier head. For upload mode only, skip the dataset download.
 
-For an unchanged configuration, add `--resume` to skip finished logs and checkpoints. A fresh run without this option overwrites the matching result logs. For an individual configuration in PowerShell:
+## Verify the submitted results
 
-```powershell
+After setup, run:
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.audit_submission --committed
+~~~
+
+The tests verify the extracted images against the split manifests, check for cross-split duplicates, and exercise both models. The audit recomputes metrics from saved logits, checks the generated LaTeX tables and slide values, and validates document references and assets. GitHub Actions runs these checks on pushes and pull requests.
+
+## Reproduce training and evaluation
+
+After installing the dependencies and downloading the dataset, run:
+
+~~~powershell
+.\.venv\Scripts\python.exe -m src.data.audit
+.\.venv\Scripts\python.exe -m scripts.run_all_experiments --device cpu
+.\.venv\Scripts\python.exe -m src.explain --seed 42
+.\.venv\Scripts\python.exe -m scripts.generate_paper_assets
+.\.venv\Scripts\python.exe -m scripts.audit_submission --committed
+~~~
+
+The runner trains and evaluates five [experiment configurations](configs/) with seeds 42, 102 and 202. It overwrites matching run logs. Add `--resume` to skip runs with both a log and a checkpoint when the protocol is unchanged. For one run:
+
+~~~powershell
 $env:PYTHONHASHSEED = "42"
-python -m src.train --experiment proposed --seed 42 --device cpu
-python -m src.evaluate --experiment proposed --seed 42 --device cpu
-```
+.\.venv\Scripts\python.exe -m src.train --experiment proposed --seed 42 --device cpu
+.\.venv\Scripts\python.exe -m src.evaluate --experiment proposed --seed 42 --device cpu
+~~~
 
-Commits include metric logs, the split manifests and a compact seed-42 demo head. Raw images, cached features and local training checkpoints stay out of Git. Repeating the split and the training on the pinned software produces the reported protocol. Latency and extraction timing depend on hardware and process load. Other hardware and builds can introduce small numeric differences.
+The dependency pins target the measured Windows x86-64 CPU environment. Keep disk space for PyTorch, TrashNet and the feature cache. Raw images, cached features and full checkpoints are generated locally. Timing depends on hardware and system load, and numerical results can vary with the platform or library build.
 
-## Prototype
+## Build the article and slides
 
-```powershell
-python -m data.download_data
-python -m streamlit run demo/app.py --server.address 127.0.0.1
-```
+Install Tectonic, Node.js and a Chromium-based browser. From the repository root:
 
-Use a held-out sample or upload a JPG, PNG or WebP. Compare the original, patterned and shadow-compressed views. The app displays model latency, class probabilities and Grad-CAM. On the first launch, torchvision retrieves MobileNetV3-Small weights. If the local archive is absent, upload mode still works. The app is for research and assumes one item per image.
-
-## Article and slides
-
-From the repository root:
-
-```powershell
+~~~powershell
 Push-Location paper
 tectonic --keep-logs main.tex
 Pop-Location
 npx --yes @marp-team/marp-cli@4.2.3 --allow-local-files presentation/slides.md --pdf
-python -m scripts.audit_submission
-```
+.\.venv\Scripts\python.exe -m scripts.audit_submission
+~~~
 
-With a TeX distribution instead of Tectonic, run `pdflatex main`, `bibtex main` and `pdflatex main` twice more from `paper/`. Use Marp's VS Code preview to present the Markdown file. If Marp cannot find a browser, set its `--browser-path`. The uncompiled slide template records the source of the deck's measured values.
+With a TeX distribution instead of Tectonic, run `pdflatex main`, `bibtex main` and `pdflatex main` twice more from `paper/`. If Marp cannot find a browser, pass `--browser-path` with the executable path. Edit [the slide template](presentation/slides.template.md) and run `python -m scripts.generate_paper_assets` to refresh the deck source.
 
 ## Evidence and scope
 

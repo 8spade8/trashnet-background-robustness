@@ -1,4 +1,5 @@
 """Validate the final package and the chain from logits to submitted results."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -11,7 +12,7 @@ from src.data.audit import read_rows
 from src.utils.metrics import evaluate_logits
 
 
-def audit() -> None:
+def audit(*, committed: bool = False) -> None:
     runs = runs_from_disk()
     test = read_rows("test")
     labels = np.array([CLASSES.index(row["label"]) for row in test])
@@ -50,8 +51,9 @@ def audit() -> None:
         candidate = paper_dir / path
         assert candidate.is_file() or candidate.with_suffix(".tex").is_file()
     assert 150 <= len(abstract.split()) <= 247
-    log = (paper_dir / "main.log").read_text(encoding="utf-8", errors="replace")
-    assert not re.search(r"undefined|Overfull \\hbox|^!", log, flags=re.IGNORECASE | re.MULTILINE)
+    if not committed:
+        log = (paper_dir / "main.log").read_text(encoding="utf-8", errors="replace")
+        assert not re.search(r"undefined|Overfull \\hbox|^!", log, flags=re.IGNORECASE | re.MULTILINE)
     assert (paper_dir / "main.pdf").read_bytes().startswith(b"%PDF")
 
     slides_path = ROOT / "presentation" / "slides.md"
@@ -60,8 +62,11 @@ def audit() -> None:
     assert not re.search(r"\{\{[A-Za-z]+\}\}", slides)
     for path in re.findall(r"!\[[^]]*\]\(([^)]+)\)", slides):
         assert (slides_path.parent / path).is_file()
-    print("Verified logits, metric exports, paper references, compiled PDF, and slide images.")
+    assert slides_path.with_suffix(".pdf").read_bytes().startswith(b"%PDF")
+    print("Verified logits, metric exports, paper references, PDF files, and slide images.")
 
 
 if __name__ == "__main__":
-    audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--committed", action="store_true", help="Audit a checkout without a local LaTeX build log")
+    audit(committed=parser.parse_args().committed)
