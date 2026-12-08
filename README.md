@@ -12,7 +12,7 @@ How well does a waste classifier hold up when the background changes? This study
 
 ## Run the demo
 
-From the repository root on Windows x86-64 with Python 3.12 and internet access, open PowerShell and run:
+Use PowerShell from the repository root on Windows x86-64 with Python 3.12 and internet access.
 
 ~~~powershell
 python -m venv .venv
@@ -25,7 +25,7 @@ Open the URL printed by Streamlit. Select a held-out sample or upload a JPG, PNG
 
 ## Verify the submitted results
 
-After setup, run:
+Run both checks after setup.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -36,17 +36,17 @@ The tests verify the extracted images against the split manifests, check for cro
 
 ## Reproduce training and evaluation
 
-After installing the dependencies and downloading the dataset, run:
+Run the full pipeline after installing the dependencies and downloading the dataset.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m src.data.audit
 .\.venv\Scripts\python.exe -m scripts.run_all_experiments --device cpu
 .\.venv\Scripts\python.exe -m src.explain --seed 42
 .\.venv\Scripts\python.exe -m scripts.generate_paper_assets
-.\.venv\Scripts\python.exe -m scripts.audit_submission --committed
+.\.venv\Scripts\python.exe -m scripts.generate_paper_assets --check
 ~~~
 
-The runner trains and evaluates five [experiment configurations](configs/) with seeds 42, 102 and 202. It overwrites matching run logs. Add `--resume` to skip runs with both a log and a checkpoint when the protocol is unchanged. For one run:
+The runner trains and evaluates five [experiment configurations](configs/) with seeds 42, 102 and 202. It overwrites matching run logs. Add `--resume` to skip runs with both a log and a checkpoint when the protocol is unchanged. The following commands run the proposed method with seed 42.
 
 ~~~powershell
 $env:PYTHONHASHSEED = "42"
@@ -58,7 +58,7 @@ The dependency pins target the measured Windows x86-64 CPU environment. Keep dis
 
 ## Build the article and slides
 
-Install Tectonic, Node.js and a Chromium-based browser. From the repository root:
+Install Tectonic, Node.js and a Chromium-based browser. Run the build from the repository root.
 
 ~~~powershell
 Push-Location paper
