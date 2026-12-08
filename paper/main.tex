@@ -1,0 +1,166 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,graphicx,booktabs,tabularx,xurl}
+\graphicspath{{figures/}}
+\input{../results/tables/numbers.tex}
+\begin{document}
+
+\title{Background Perturbation and Prediction Consistency for Image-Based Waste Classification on TrashNet}
+\author{\IEEEauthorblockN{Mohamed Kallel, Mohamed Amine Manai, and Souleimen Ben Hmida}
+\IEEEauthorblockA{IDS5, Computer Vision and Deep Learning\\Academic year 2026/2027}}
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Waste classification, transfer learning, background augmentation, corruption robustness, calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+Image-based classification can help identify materials in a sorting workflow. The original TrashNet collection used isolated objects on white posterboard to simplify acquisition \cite{trashnet,archive}. A camera pointed at actual waste encounters lighting changes, colored surfaces and clutter. The intended material label stays the same when only the scene or image encoding changes.
+
+Clean test accuracy gives limited evidence about this sensitivity. A model may rely on brightness, an object's visible outline, or the contrast between the object and its background. We ask whether changing likely background pixels during learning and encouraging paired predictions to agree preserves clean performance and improves classification on controlled shifted views.
+
+Our contributions are:
+\begin{itemize}
+\item A perceptual group split of TrashNet and a paired protocol with clean, patterned and shadow-compressed views.
+\item A background blend without mask annotations and a factorial ablation of blending and prediction consistency on a fixed backbone.
+\item An analysis of class errors, calibration under shift, explanation maps and single-image CPU cost across two backbones.
+\end{itemize}
+Section~\ref{sec:related} relates this experiment to waste recognition and robustness. Section~\ref{sec:method} gives the protocol. Sections~\ref{sec:results} and \ref{sec:discussion} report results and their scope.
+
+\section{Related Work}\label{sec:related}
+\paragraph{Waste classification and detection}
+Yang and Thung established the isolated-object task with handcrafted features and a CNN \cite{trashnet}. The earlier poster-board protocol makes a simple baseline possible and leaves background transfer open. Recent detection pipelines combine localization and classification \cite{darisang}. TrashDet uses hardware-aware architecture search and includes a microcontroller experiment \cite{trashdet}. Their objectives motivate resource reporting here. We use the same labels across paired views of each test photo so that background effects are less entangled with label taxonomies and scene composition.
+
+\paragraph{Robustness and model diagnostics}
+Corruption benchmarks quantify how predictions degrade when acquisition or processing changes \cite{corruptions}. AugMix combines diverse transformations with Jensen--Shannon consistency \cite{augmix}. Our adaptation changes the candidate background of a clean photograph, then tests the marginal effects of the blend and of consistency. Validation-only temperature scaling measures whether score confidence transfers under shift \cite{calibration}. Grad-CAM shows spatial support for selected predictions \cite{gradcam}. It provides qualitative evidence about focus.
+
+Table~\ref{tab:related} positions these methods by what each protocol can establish. Detector scores and classifier macro F1 measure different tasks. Our controlled baseline supports the numerical comparison in Section~\ref{sec:results}.
+
+\begin{table}[t]
+\caption{Published approaches and what their protocols leave open for this task.}
+\label{tab:related}\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{.23\columnwidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Study & Strength & Gap for this study \\
+\midrule
+TrashNet \cite{trashnet} & Public single-item material labels & Studio background dominates acquisition \\
+Darisang et al.\ \cite{darisang} & Joint localization and classification & Different prediction task and evaluation \\
+TrashDet \cite{trashdet} & Explicit hardware constraints & Architecture search leaves background sensitivity open \\
+AugMix \cite{augmix} & Predictive agreement across views & Generic operators leave waste-specific background blending open \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Methodology}\label{sec:method}
+
+\subsection{Dataset and preprocessing}
+The pinned resized archive holds \OriginalCount{} images and six labels: cardboard, glass, metal, paper, plastic and trash. All images decoded at $512\times384$. We computed file and decoded-RGB SHA-256 digests and a 63-bit pHash from low-frequency DCT coefficients, excluding the DC term. An edge joins identical decoded images or hashes within Hamming distance six. Connected components define indivisible groups. The audit found \NearPairs{} perceptual pairs and removed \ConflictCount{} images from components with conflicting labels. Each partition had zero file, exact hash or near-neighbor overlap with the others.
+
+A shuffled seven-fold StratifiedGroupKFold scan used seed 42. Folds zero and one define test and validation. The remainder defines training. These sets contain \TrainCount{}, \ValCount{} and \TestCount{} images respectively. The test set contains \TrashCount{} examples of the trash class. We apply EXIF orientation, convert to RGB, resize bilinearly to $128\times128$ and normalize using the pretrained ImageNet constants. View generation takes place after grouping. Image similarity substitutes for item and capture identifiers, which are unavailable in TrashNet.
+
+\subsection{Backbones and contribution}
+MobileNetV3-Small uses inverted residual blocks and architecture choices for mobile inference \cite{mobilenet}. ResNet-18 supplies a deeper residual comparison with conventional convolutions \cite{resnet}. Both use ImageNet V1 weights. We take the final convolutional tensor, average over spatial positions and learn a six-output linear layer. All backbone parameters and normalization statistics stay frozen.
+
+To approximate a background mask, let $m$ be the minimum RGB channel and $d$ the channel range for a pixel in $[0,1]^3$. Let $r$ be radius in normalized image coordinates and $[\,]_{01}$ clip to the unit interval. The blend weight is
+\begin{equation}
+\begin{aligned}
+w={}&0.92[1-d/0.17]_{01}[(m-0.52)/0.35]_{01}\\
+   &{}\cdot\left(0.28+0.72[(r-0.14)/0.86]_{01}\right).
+\end{aligned}
+\end{equation}
+For training view $x'$ we horizontally reflect the source and blend with a shaded color field $b$ via $(1-w)x'+wb$. The field combines a random RGB base, a shallow linear gradient and a low-frequency sinusoid. Four deterministic variants per training file are seeded by the file ID and view ID. The plain and consistency-only arms use the unaltered reflection. Each training step reads the clean image's cached feature and one paired feature. For label $y$ and predictive distributions $p,q$, the loss is
+\begin{equation}
+\mathcal L = \tfrac{1}{2}\big(\mathrm{CE}(y,p)+\mathrm{CE}(y,q)\big)
+   + \lambda\,\mathrm{JS}(p,q).
+\end{equation}
+We set $\lambda=2$ in both consistency arms and zero elsewhere. Both cross-entropies use the original label. The paired views encourage local invariance at the prediction layer. At inference, the model needs a single input.
+
+\subsection{Training and calibration}
+We fit each head for 30 epochs with AdamW, learning rate $0.006$, weight decay $0.001$ and batch size 64. Frozen features are extracted once and reused. Head initialization, shuffle and view sampling use seeds 42, 102 and 202. We keep the earliest epoch with highest clean validation macro F1. The same validation split fits one positive temperature by minimizing negative log-likelihood over log-temperatures from $-3$ to $3$. The test split serves only for final results and error analysis. Experiments used Python \PythonVersion{}, PyTorch \TorchVersion{}, torchvision \VisionVersion{} and scikit-learn \SklearnVersion{} on an AMD Ryzen 5 4600H CPU. Raw logs include the remaining package versions, operating system and per-epoch training traces.
+
+\subsection{Evaluation}
+The clean view uses the original material photograph. The pattern view uses the same soft mask with a held-out square-wave pattern. The shadow view applies a spatial logistic attenuation and JPEG quality 24 jointly. Each view retains the original test label. The primary measure is the arithmetic mean of macro F1 across the two shifted views. We also report view-specific metrics, macro precision and recall in logs, and per-class sensitivity. Seed standard deviations reflect optimization variation on one split.
+
+Expected calibration error (ECE) weights the absolute confidence--accuracy difference by occupancy in ten equal-width confidence bins. Negative log-likelihood (NLL) complements ECE. Temperature scaling preserves the predicted class. CPU forward latency is the median of 60 batch-one passes after 12 warm-up passes on one thread. MAC counts cover convolutions and linear layers, with two arithmetic operations per MAC. Grad-CAM uses the final spatial tensor and the predicted logit. Qualitative examples use seed 42 on the pattern view.
+
+\section{Results}\label{sec:results}
+
+\subsection{Classification and ablations}
+Table~\ref{tab:main} presents the test matrix. The combined model scored \BothShift{} percent on the primary measure compared with \MobileShift{} percent for the MobileNetV3 baseline. The seed-paired difference was \ShiftDeltaSpread{} points. Without the consistency penalty, the background arm isolates the contribution of the altered view. Adding consistency to that arm changed the primary score by \CondDeltaSpread{} points. The factorial interaction was \InteractionSpread{} points, computed as both minus background minus consistency plus baseline. Clean macro F1 changed by \CleanDeltaSpread{} points. The highest primary mean belonged to the combined arm, which also led on clean macro F1.
+
+\begin{table}[t]
+\caption{Accuracy and macro F1 (\%, mean and sample SD over three seeds). Acc. uses clean images. Shift avg. is the mean of pattern and shadow macro F1. Bold indicates a column maximum at displayed precision.}
+\label{tab:main}\centering
+\scriptsize\setlength{\tabcolsep}{2.3pt}
+\input{../results/tables/comparison.tex}
+\end{table}
+
+\subsection{Error and calibration}
+The pattern confusion matrix in Fig.~\ref{fig:confusion} shows \ConfusedTrue{} predicted as \ConfusedPredicted{} most often among off-diagonal cells (\ConfusedCount{} predictions across seeds). Table~\ref{tab:class} shows that \WorstClass{} had the lowest class F1 on the patterned view. Each seed used the same images, so aggregate confusion counts include repeated evaluation on the same examples.
+
+Table~\ref{tab:cal} compares raw and scaled confidence across the three views. Fig.~\ref{fig:calibration} displays the pattern reliability bins for seed 42. Clean-validation temperature corrects a global logit scale. It cannot account for different class-conditional error rates after a change in image appearance.
+
+\begin{table}[t]
+\caption{Combined MobileNetV3 per-class precision, sensitivity (recall) and F1 (\%, mean and sample SD) on the patterned test view. The support $n$ is per seed. Bold marks each metric's highest mean at displayed precision.}
+\label{tab:class}\centering
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\input{../results/tables/per_class.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.96\columnwidth]{confusion.pdf}
+\caption{Combined MobileNetV3 predictions under patterned backgrounds. Each row is the proportion of predictions for its true label, pooled across three seeds.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{table}[t]
+\caption{Combined MobileNetV3 calibration across three seeds. ECE is reported in percentage points and NLL in nats. Bold marks the smaller mean within a raw/calibrated pair.}
+\label{tab:cal}\centering
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{../results/tables/calibration.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.89\columnwidth]{reliability.pdf}
+\caption{Patterned-view reliability for the combined model at seed 42. Each marker represents a nonempty confidence bin. The diagonal represents perfect calibration.}
+\label{fig:calibration}
+\end{figure}
+
+\subsection{Explanation and compute}
+Fig.~\ref{fig:cam} shows the most confident correct and incorrect patterned predictions at seed 42. The highest-confidence failure assigns \FailureConfidence\% probability to \FailurePredicted{} for an image labeled \FailureTrue{}. The corresponding clean view already yields the same wrong class at lower confidence. The strongest part of the overlay lies inside the dark sheet. This case illustrates that an apparent focus on the item can coexist with a material error and that a patterned view can amplify confidence in an existing mistake.
+
+Table~\ref{tab:compute} reports forward cost and head fitting time. The augmented training set required \MobileFeatureTime{} s to cache all MobileNetV3 training views on this CPU. ResNet-18 required \ResNetFeatureTime{} s for the clean and reflection views. These extraction totals include image decoding and therefore describe different workloads. The augmentation and consistency affect head fitting and leave the deployed network's operation count fixed. Concurrent host load and a scheduling priority adjustment during the combined arm make the wall-clock measurements descriptive of this workstation. The MAC counts give the architecture comparison independent of scheduling.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.83\columnwidth]{gradcam.pdf}
+\caption{The highest-confidence correct and incorrect patterned predictions at seed 42. Left shows the classifier input. The right overlay highlights locations with positive influence on the predicted logit.}
+\label{fig:cam}
+\end{figure}
+
+\begin{table}[t]
+\caption{Compute for both backbones and the combined arm. CPU latency (ms) is the mean and sample SD of run medians. Head fitting time (s) excludes frozen feature extraction. Bold marks each column's minimum at displayed precision.}
+\label{tab:compute}\centering
+\scriptsize\setlength{\tabcolsep}{2.7pt}
+\input{../results/tables/compute.tex}
+\end{table}
+
+\section{Discussion}\label{sec:discussion}
+The baseline scored \ReferenceAccuracy\% mean clean accuracy. The original TrashNet study reported 63\% SIFT-SVM accuracy under a 70/30 split \cite{trashnet}. The different splits prevent a direct estimate of improvement over that historical baseline.
+
+Table~\ref{tab:main} shows a larger gain on patterned backgrounds. The training blend changes context in a way that resembles this test condition. Shadow and compression can also obscure local edges. The frozen extractor carries these cues into the head, which can only reweight the available features. Consistency alone scored near the baseline. Its contribution after blending was smaller than the baseline-to-combined gain, so the choice of alternate view appears to matter more than agreement alone.
+
+The neutral-pixel heuristic can change highlights and bright or translucent parts of objects. The patterned test reuses that heuristic, so the gains can partly reflect adaptation to its artifacts. A componentwise sweep would separate shadow from compression. The rare trash class has few test examples. Three seeds measure optimization variation on one split, and pHash can miss different photographs of the same physical item. Coarse Grad-CAM maps support visual diagnosis of selected examples.
+
+The prototype is intended for images of one item. Actual sorting rules depend on the municipality and can depend on contamination or material composition invisible in a photograph.
+
+\section{Conclusion}
+We tested a soft background blend and prediction consistency for waste classification with fixed pretrained features. Their combination changed macro F1 by \ShiftDeltaSpread{} points across two controlled shifts and by \CleanDeltaSpread{} points on clean images relative to the lightweight baseline. A separate acquisition of single-object images with known item IDs and real background variation would test whether the effects generalize. Annotated object boundaries would also let us measure how often the current blend alters foreground pixels.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

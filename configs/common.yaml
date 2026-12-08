@@ -1,0 +1,11 @@
+size: 128
+batch_size: 64
+feature_batch_size: 32
+epochs: 30
+learning_rate: 0.006
+weight_decay: 0.001
+train_backgrounds: 4
+seeds: [42, 102, 202]
+cpu_threads: 4
+benchmark_threads: 1
+benchmark_repeats: 60

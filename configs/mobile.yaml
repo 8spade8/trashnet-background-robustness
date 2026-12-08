@@ -1,0 +1,4 @@
+id: mobile
+architecture: mobilenet_v3_small
+background: false
+consistency: 0.0

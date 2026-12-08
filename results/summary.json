@@ -1,0 +1,90 @@
+{
+  "source_metrics_sha256": {
+    "mobile-42": "8b8b5bef5c854f80f1b18ff4e64aabbd9c96e4787ec0f8c373073e324168998b",
+    "mobile-102": "ffddbc9810a713026b9c16494342b19d188d027bb02adaf9275f785e0fb8d061",
+    "mobile-202": "86f6326e92ea0e8b25b727b2456001b96acbc6deb77760c9a519c7e748032cf0",
+    "resnet-42": "7947e3a56fa51a53202a750019ca3288bca67817978f1d3523ec358aa78c042d",
+    "resnet-102": "85ce4b44bb1cf0e17eeba0dea0734d5cb1e3a9ddf23a64c6256f127232af472d",
+    "resnet-202": "1ebdae68aad92e57e40ac84aa5e8f2429c739fae3533841746e3c676fc78f642",
+    "background-42": "52b8b47b69dcc5927cf739d5285580fed112f8464d1b6a5e2d86abeb0eeb7234",
+    "background-102": "f7bcdea9bb71d15f3e90d40e7a1838b09b0c8094005568a468614161c579f48b",
+    "background-202": "cbc845773f4b2ed057e90f98bff1295dd189ed83d902726e94d9d40fe2d539c9",
+    "consistency-42": "a2c8a543f5b2eb4ff9b0308bcfd68b3cbf033673f866bba4cbbd29d683715f46",
+    "consistency-102": "c197f57e7422a9770e7ef8a9ca2a7b4c4e514a2ec807b11342f704df04e51968",
+    "consistency-202": "5fedb8f7272ebfd670ab8a284e1572d49add4e6aaae044e2e19cb9edcbfdb62c",
+    "proposed-42": "ea9e5a05c189cea616bd99ea03ce8da8b46a3f876d066be9f440e7f7bccf4e1a",
+    "proposed-102": "c2f16e1e378b10a0f17c73e2fb8ac8fa54d2cb9654f97334a4f5c5d6cc75594c",
+    "proposed-202": "a1205238ce9b6793c220c02d47560efd94cc7e47c9aaeb273708361b2c22f5f3"
+  },
+  "counts": {
+    "train": {
+      "images": 1788,
+      "groups": 1764,
+      "classes": {
+        "cardboard": 287,
+        "glass": 355,
+        "metal": 287,
+        "paper": 424,
+        "plastic": 339,
+        "trash": 96
+      }
+    },
+    "val": {
+      "images": 358,
+      "groups": 353,
+      "classes": {
+        "cardboard": 58,
+        "glass": 71,
+        "metal": 58,
+        "paper": 85,
+        "plastic": 67,
+        "trash": 19
+      }
+    },
+    "test": {
+      "images": 358,
+      "groups": 353,
+      "classes": {
+        "cardboard": 58,
+        "glass": 71,
+        "metal": 58,
+        "paper": 85,
+        "plastic": 67,
+        "trash": 19
+      }
+    }
+  },
+  "statistics": {
+    "TrainCount": 1788,
+    "ValCount": 358,
+    "TestCount": 358,
+    "OriginalCount": 2527,
+    "ConflictCount": 23,
+    "NearPairs": 48,
+    "TrashCount": 19,
+    "MobileShift": "61.6 \u00b1 0.3",
+    "BothShift": "65.3 \u00b1 1.2",
+    "BothClean": "80.6 \u00b1 0.1",
+    "MobileClean": "80.1 \u00b1 1.0",
+    "BestShift": "Combined",
+    "BestClean": "Combined",
+    "ShiftDelta": "+3.73",
+    "CleanDelta": "+0.47",
+    "CondDelta": "+1.11",
+    "FactorialInteraction": "+1.21",
+    "WorstClass": "trash",
+    "ConfusedTrue": "paper",
+    "ConfusedPredicted": "cardboard",
+    "ConfusedCount": 38,
+    "FailureConfidence": "99.2",
+    "FailureTrue": "paper",
+    "FailurePredicted": "cardboard",
+    "PatternRawECE": "7.0 \u00b1 0.4",
+    "PatternECE": "5.1 \u00b1 0.6",
+    "MobileLatency": "11.81 \u00b1 4.75",
+    "ResNetLatency": "85.97 \u00b1 53.88",
+    "MobileMACs": "18.2",
+    "ResNetMACs": "592.2",
+    "SlideResults": "| MobileNetV3-S | 80.1 \u00b1 1.0 | 65.3 \u00b1 0.5 | 57.9 \u00b1 0.2 | 61.6 \u00b1 0.3 |\n| ResNet-18 | 79.0 \u00b1 3.1 | 62.7 \u00b1 1.5 | 61.3 \u00b1 1.5 | 62.0 \u00b1 1.0 |\n| Background | 80.4 \u00b1 0.4 | 68.4 \u00b1 0.6 | 60.0 \u00b1 2.3 | 64.2 \u00b1 1.3 |\n| Consistency | 79.9 \u00b1 0.9 | 64.6 \u00b1 0.7 | 58.3 \u00b1 0.5 | 61.5 \u00b1 0.6 |\n| Combined | 80.6 \u00b1 0.1 | 69.9 \u00b1 1.8 | 60.7 \u00b1 1.0 | 65.3 \u00b1 1.2 |"
+  }
+}

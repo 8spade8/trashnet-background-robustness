@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "0bf472790f8b20e5c950d5b5012a9d38af0d3392efd65f8ce171334fc16b07c2",
+  "original_images": 2527,
+  "raw_classes": {
+    "cardboard": 403,
+    "glass": 501,
+    "metal": 410,
+    "paper": 594,
+    "plastic": 482,
+    "trash": 137
+  },
+  "resolutions": {
+    "512x384": 2527
+  },
+  "corrupt": [],
+  "dropped_duplicates": [],
+  "dropped_conflicts": [
+    "data/raw/dataset-resized/glass/glass115.jpg",
+    "data/raw/dataset-resized/metal/metal91.jpg",
+    "data/raw/dataset-resized/glass/glass127.jpg",
+    "data/raw/dataset-resized/metal/metal159.jpg",
+    "data/raw/dataset-resized/plastic/plastic11.jpg",
+    "data/raw/dataset-resized/glass/glass176.jpg",
+    "data/raw/dataset-resized/plastic/plastic152.jpg",
+    "data/raw/dataset-resized/glass/glass389.jpg",
+    "data/raw/dataset-resized/plastic/plastic332.jpg",
+    "data/raw/dataset-resized/metal/metal149.jpg",
+    "data/raw/dataset-resized/metal/metal9.jpg",
+    "data/raw/dataset-resized/plastic/plastic135.jpg",
+    "data/raw/dataset-resized/plastic/plastic138.jpg",
+    "data/raw/dataset-resized/metal/metal154.jpg",
+    "data/raw/dataset-resized/metal/metal214.jpg",
+    "data/raw/dataset-resized/plastic/plastic10.jpg",
+    "data/raw/dataset-resized/metal/metal178.jpg",
+    "data/raw/dataset-resized/plastic/plastic178.jpg",
+    "data/raw/dataset-resized/trash/trash128.jpg",
+    "data/raw/dataset-resized/plastic/plastic131.jpg",
+    "data/raw/dataset-resized/trash/trash127.jpg",
+    "data/raw/dataset-resized/plastic/plastic481.jpg",
+    "data/raw/dataset-resized/trash/trash133.jpg"
+  ],
+  "near_pairs_before_cleaning": 48,
+  "max_phash_distance": 6,
+  "splits": {
+    "train": {
+      "images": 1788,
+      "groups": 1764,
+      "classes": {
+        "cardboard": 287,
+        "glass": 355,
+        "metal": 287,
+        "paper": 424,
+        "plastic": 339,
+        "trash": 96
+      }
+    },
+    "val": {
+      "images": 358,
+      "groups": 353,
+      "classes": {
+        "cardboard": 58,
+        "glass": 71,
+        "metal": 58,
+        "paper": 85,
+        "plastic": 67,
+        "trash": 19
+      }
+    },
+    "test": {
+      "images": 358,
+      "groups": 353,
+      "classes": {
+        "cardboard": 58,
+        "glass": 71,
+        "metal": 58,
+        "paper": 85,
+        "plastic": 67,
+        "trash": 19
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+/.venv/
+/data/raw/*
+!/data/raw/README.md
+/data/cache/
+/results/checkpoints/
+/.private/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz

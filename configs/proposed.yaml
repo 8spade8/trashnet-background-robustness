@@ -1,0 +1,4 @@
+id: proposed
+architecture: mobilenet_v3_small
+background: true
+consistency: 2.0

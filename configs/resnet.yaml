@@ -1,0 +1,4 @@
+id: resnet
+architecture: resnet18
+background: false
+consistency: 0.0
