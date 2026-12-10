@@ -1,6 +1,6 @@
 # IDS5 project charter
 
-**Subject 3** · Mohamed Kallel, Mohamed Amine Manai · 2026/2027
+**Subject 3** · Mohamed Kallel, Mohamed Amine Manai, Yassine Aljane · 2026/2027
 
 **Title** — Background perturbation and prediction consistency for image-based waste classification on TrashNet
 

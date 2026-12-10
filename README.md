@@ -1,6 +1,6 @@
 # Waste classification under background shift
 
-**IDS5 2026/2027** · Mohamed Kallel, Mohamed Amine Manai et Aljane Yassine
+**IDS5 2026/2027** · Mohamed Kallel, Mohamed Amine Manai et Yassine Aljane
 
 How well does a waste classifier hold up when the background changes? This study compares MobileNetV3-Small and ResNet-18 on held-out TrashNet images and isolates the effects of background blending and prediction consistency. The combined intervention improved mean macro-F1 across the two synthetic shifts relative to the MobileNetV3-Small baseline. [Results table](results/tables/comparison.tex)
 

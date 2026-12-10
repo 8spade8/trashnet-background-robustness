@@ -1,6 +1,6 @@
 # IDS5 defense speaker notes
 
-Each speaker has five minutes across two blocks. Open the local Streamlit tab before starting. If the live demo is unavailable, use the paired images and measured result already shown on slide 10.
+Each speaker has three minutes and twenty seconds in one block. Open the local Streamlit tab before starting. If the live demo is unavailable, use the paired images and measured result already shown on slide 10.
 
 ## Mohamed Kallel · 0:00–3:20 · slides 1–4
 
@@ -16,13 +16,11 @@ Each speaker has five minutes across two blocks. Open the local Streamlit tab be
 - **7 · 5:10–6:05.** Compare both with the baseline first, then with background alone. Read the sign and units of both differences. The strongest accuracy result for an architecture can differ from the strongest robustness result. Explain that the error bars measure training seed variation on the same split.
 - **8 · 6:05–6:40.** Pick the largest off-diagonal count and explain the direction. Use the per-class table in the paper for denominators. Avoid treating repeated predictions across seeds as new images.
 
-## Mohamed Kallel · 6:40–8:20 · slides 9–11
+## Yassine Aljane · 6:40–10:00 · slides 9–13
 
 - **9 · 6:40–7:20.** In each bin, compare mean confidence to the fraction correct. Calibration only divides logits by one validation-fitted scalar and leaves class rankings intact. Discuss the measured ECE under shift. Source: Guo et al., ICML 2017.
 - **10 · 7:20–7:55.** Show how the incorrect case can have high confidence. Explain what the Grad-CAM overlay highlights and its limited spatial resolution. Source: Selvaraju et al., ICCV 2017.
 - **11 · 7:55–8:20.** Compare single-thread latencies on this system. The timed forward pass excludes decoding and Grad-CAM. The learned intervention requires no extra model pass.
-
-## Mohamed Amine Manai · 8:20–10:00 · slides 12–13
 
 - **12 · 8:20–9:20.** Load a test example, change the view and check whether the predicted label and confidence move. Compare the two heatmaps if time permits. Explain that the output describes the material classes used in the dataset and does not establish disposal rules.
 - **13 · 9:20–10:00.** State the measured shift change and marginal contribution of consistency. Offer a fixed, item-grouped camera study as the experiment needed to test external validity.
